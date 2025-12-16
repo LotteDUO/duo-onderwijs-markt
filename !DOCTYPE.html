@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DUO-Onderwijs Markt</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+      /* ==========================================================================
+         Base / Reset
+         ========================================================================== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #edf3f4;
+        color: #1f2933;
+        padding: 20px;
+      }
+
+      .page {
+        max-width: 1300px;
+        margin: 0 auto;
+      }
+
+      /* ==========================================================================
+         Header
+         ========================================================================== */
+      header {
+        margin-bottom: 20px;
+      }
+
+      header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #354c74;
+        letter-spacing: -0.5px;
+        margin-bottom: 0.5rem;
+      }
+
+      header p {
+        font-size: 1.1rem;
+        color: #354c74;
+        margin-bottom: 0.1rem;
+      }
+
+      /* ==========================================================================
+         Filters
+         ========================================================================== */
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 15px 0;
+        align-items: center;
+      }
+
+      .filters label {
+        font-size: 0.9rem;
+        color: #354c74;
+      }
+
+      .filters input[type="text"] {
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid #354c74;
+        min-width: 220px;
+        outline: none;
+      }
+
+      .filters input[type="text"]:focus {
+        border-color: #354c74;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+      }
+
+      /* ==========================================================================
+         Presets
+         ========================================================================== */
+      .preset-bar {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .preset-btn {
+        border: 1px solid #354c74;
+        background: white;
+        color: #354c74;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      
+      .preset-btn.active {
+        background: #ddf0ff;
+      }
+
+      /* ==========================================================================
+         Multi-select dropdown
+         ========================================================================== */
+      .multi-select {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .multi-label {
+        font-size: 0.9rem;
+        color: #354c74;
+      }
+
+      .multi-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 220px;
+        padding: 8px 12px;
+        border: 1px solid #354c74;
+        border-radius: 999px;
+        background: white;
+        color: #354c74;
+        cursor: pointer;
+      }
+
+      .multi-trigger:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+      }
+
+      .multi-trigger .chev {
+        font-size: 0.9rem;
+        opacity: 0.8;
+      }
+
+      .multi-panel {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 50;
+        width: min(340px, 90vw);
+        max-height: 320px;
+        overflow: auto;
+        background: white;
+        border: 1px solid rgba(46, 58, 26, 0.35);
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+        padding: 10px;
+      }
+
+      .multi-actions {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .multi-actions .mini {
+        border: 1px solid #354c74;
+        background: #ddf0ff;
+        color: #354c74;
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+
+      .multi-options {
+        display: grid;
+        gap: 6px;
+      }
+
+      .multi-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px;
+        border-radius: 10px;
+      }
+
+      .multi-option:hover {
+        background: rgba(205, 255, 121, 0.25);
+      }
+
+      .multi-option input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #354c74;
+      }
+
+      .multi-option span {
+        font-size: 0.9rem;
+        color: #354c74;
+      }
+
+      /* ==========================================================================
+         Magazine grid
+         ========================================================================== */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ==========================================================================
+         Cards
+         ========================================================================== */
+      .card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        display: block; /* Grid will size the item */
+        width: auto;
+        margin: 0; /* Grid gap controls spacing */
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        cursor: pointer;
+      }
+
+      .card:focus-visible {
+        outline: 3px solid #354c74;
+        outline-offset: 2px;
+      }
+
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+      }
+
+      .card-image {
+        width: 100%;
+        height: 160px;
+        background-size: cover;
+        background-position: center;
+        background-color: #e5e7eb;
+      }
+
+      .card-content {
+        padding: 14px 16px 16px;
+      }
+
+      .card-title {
+        font-size: 1.2rem;
+        color: #354c74;
+        font-weight: 600;
+        line-height: 1;
+        margin-bottom: 6px;
+      }
+
+      .card-meta {
+        font-size: 0.8rem;
+        color: #6b7280;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+
+      .card-description {
+        font-size: 0.85rem;
+        color: #4b5563;
+        flex: 1;
+        margin-bottom: 10px;
+      }
+
+      .card-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .card-tag {
+        font-size: 0.7rem;
+        background: #ddf0ff;
+        color: #354c74;
+        padding: 3px 8px;
+        border-radius: 999px;
+      }
+
+      .card-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+      }
+
+      .card-readmore {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-right: 6px;
+        text-decoration: none;
+        color: #354c74;
+        white-space: nowrap; /* prevents wrap */
+      }
+
+      .card-readmore:hover {
+        text-decoration: underline;
+      }
+
+      /* ==========================================================================
+         Status
+         ========================================================================== */
+      .status {
+        margin: 10px 0 5px;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+        color: #354c74;
+      }
+
+      .status.error {
+        color: #b91c1c;
+      }
+
+      @media (max-width: 600px) {
+        header h1 {
+          font-size: 1.5rem;
+        }
+
+        .card-image {
+          height: 140px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page">
+      <header>
+        <h1 id="feedTitle">DUO-Onderwijs Markt</h1>
+        <p id="feedDescription">Berichten uit de markt, automatisch verzameld.</p>
+      </header>
+
+      <!-- Filters -->
+      <div class="filters">
+        <label>
+          Zoeken:
+          <input type="text" id="searchInput" placeholder="Filter op titel, tekst of bron…" />
+        </label>
+
+        <div class="multi-select" id="sourceFilter">
+          <span class="multi-label">Bronnen:</span>
+
+          <button
+            type="button"
+            class="multi-trigger"
+            id="sourceTrigger"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+          >
+            <span id="sourceTriggerText">Alle bronnen</span>
+            <span class="chev">▾</span>
+          </button>
+
+          <div class="multi-panel" id="sourcePanel" role="listbox" aria-multiselectable="true" hidden>
+            <div class="multi-actions">
+              <button type="button" class="mini" id="sourceSelectAll">Alles</button>
+              <button type="button" class="mini" id="sourceClear">Geen</button>
+            </div>
+
+            <div class="multi-options" id="sourceOptions">
+              <!-- checkboxes injected here -->
+            </div>
+          </div>
+      <div class="preset-bar" id="presetBar">
+        <button type="button" class="preset-btn" data-preset="onderwijs">Onderwijs</button>
+        <button type="button" class="preset-btn" data-preset="concurrent">Concurrenten</button>
+        <button type="button" class="preset-btn" data-preset="hr">Arbeid, HR & Organisatie</button>
+      </div>
+        </div>
+      </div>
+
+      <div id="status" class="status">Artikelen worden geladen…</div>
+
+      <!-- Magazine grid -->
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <script>
+      // JSON Feed URLs for this magazine
+      const FEED_URLS = [
+        "https://rss.app/feeds/v1.1/_ltYPIKsIeEkI8Uyy.json",
+        "https://rss.app/feeds/v1.1/_F0s8Wo1OgsIWxaQU.json",
+        "https://rss.app/feeds/v1.1/_MTpFKSlMDaSrbqhw.json",
+      ];
+
+      // Change this number to allow more/less articles per host
+      const MAX_PER_HOST = 12;
+
+      const BLOCKED_HOSTS = new Set([
+        "nl.linkedin.com",
+        "linkedin.com",
+        "www.linkedin.com",
+        "facebook.com",
+        "www.facebook.com",
+        "m.facebook.com",
+        "l.facebook.com",
+        "fb.com",
+        "www.fb.com",
+      ]);
+
+      // preset categories
+      const PRESETS_BY_HOST = {
+      onderwijs: [
+        "aob.nl",
+        "cnv.nl",
+        "avs.nl",
+        "vfpf.nl",
+        "voion.nl",
+        "noloc.nl",
+        "platformsamenopleiden.nl",
+        "voo.nl",
+        "nieuwsbrievenminocw.nl",
+        "poraad.nl",
+        "vo-raad.nl",
+        "vosabb.nl",
+        "verus.nl",
+        "gespecialiseerdonderwijs.nl",
+        "kennisnet.nl",
+        "didactiefonline.nl",
+        "dnmonline.nl",
+        "gezondeschool.nl",
+        "schoolenveiligheid.nl",
+        "expertisepuntburgerschap.nl",
+        "steunpuntpassendonderwijs-povo.nl",
+        "nationaleonderwijsgids.nl",
+        "oudersenonderwijs.nl",
+        "onderwijsvanmorgen.nl",
+	"blink.nl",
+	"mediafederatie.nl",
+	"netwerkmediawijsheid.nl",
+	"noordhoff.nl",
+	"start.noordhoff.nl",
+      ],
+      concurrent: [
+        "duo-onderwijs.nl",
+	"edg.nl",
+	"effectory.com",
+	"enneus.nl",
+	"kohnstamminstituut.nl",
+	"mar-research.nl",
+	"onderwijsspiegel.nl",
+	"researchned.nl",
+	"sardes.nl",
+	"vbent.org",
+      ],
+      hr: [
+	"rendement.nl",
+      ],
+
+    };
+      
+      // Force images for specific sources (by host)
+      const FORCE_IMAGE_FOR_HOST = {
+          "vfpf.nl": "https://www.solutionsfactory.nl/wp-content/uploads/2023/07/VervangingsfondsParticipatiefonds-inhuurdesk.png",
+          "voion.nl": "https://www.fvov.nl/wp-content/uploads/2022/03/voion-logo.jpg",
+          "vosabb.nl": "https://www.vosabb.nl/wp-content/uploads/2021/10/logo-vosabb.svg",
+          "voo.nl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ552umSwbhMhYJSc3_0UaYfAti5RMJozh7eQ&s",
+        // add more hosts here if needed
+      };
+      
+      let allArticles = [];
+      let activeTags = new Set();
+      let searchQuery = "";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        fetchFeed();
+        setupSearch();
+        setupPresetButtons();
+      });
+
+      async function fetchFeed() {
+        const statusEl = document.getElementById("status");
+
+        try {
+          statusEl.textContent = "Artikelen worden geladen…";
+
+          // Fetch all feeds in parallel (don’t fail everything if 1 feed fails)
+          const results = await Promise.allSettled(
+            FEED_URLS.map(async (url) => {
+              const res = await fetch(url);
+              if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+              const data = await res.json();
+              return data.items || [];
+            })
+          );
+
+          // Combine all items from successful feeds
+          const combinedItems = results
+            .filter((r) => r.status === "fulfilled")
+            .flatMap((r) => r.value);
+
+          // Map into your normalized article format
+          allArticles = combinedItems.map(mapItemToArticle).filter(Boolean);
+
+          // De-duplicate (by link)
+          const seen = new Set();
+          allArticles = allArticles.filter((a) => {
+            if (!a.link || seen.has(a.link)) return false;
+            seen.add(a.link);
+            return true;
+          });
+
+          // Sort newest first
+          allArticles.sort((a, b) => new Date(b.pubDate || 0) - new Date(a.pubDate || 0));
+
+          buildSourceDropdown(allArticles);
+          renderArticles();
+
+          const failedCount = results.filter((r) => r.status === "rejected").length;
+          statusEl.textContent =
+            `Geladen: ${allArticles.length} artikelen.` + (failedCount ? ` (${failedCount} feed(s) mislukt)` : "");
+          statusEl.classList.remove("error");
+        } catch (err) {
+          console.error(err);
+          statusEl.textContent = "Laden is mislukt. Zie console voor details.";
+          statusEl.classList.add("error");
+        }
+      }
+
+      function extractHostFromUrl(url) {
+        try {
+          const u = new URL(url);
+          return u.hostname.replace(/^www\./, "");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isBlockedUrl(url) {
+        const host = extractHostFromUrl(url);
+        return BLOCKED_HOSTS.has(host);
+      }
+
+      // Map hostnames to nice, stable source labels
+      function hostToSourceLabel(host) {
+        const map = {
+          "aob.nl": "AOb",
+          "avs.nl": "AVS",
+          "cito.nl": "Cito",
+          "cnv.nl": "CNV",
+          "didactiefonline.nl": "Didactief",
+          "dnmonline.nl": "De Nieuwe Meso",
+          "duo-onderwijs.nl": "DUO",
+          "expertisepuntburgerschap.nl": "Expertisecentrum Burgerschap",
+          "gespecialiseerdonderwijs.nl": "Sectorraad GO",
+          "gezondeschool.nl": "Gezonde School",
+          "kennisnet.nl": "Kennisnet",
+          "lezen.nl": "Stichting Lezen",
+          "nationaleonderwijsgids.nl": "Nationale Onderwijsgids",
+          "nji.nl": "NJi",
+          "noloc.nl": "NOLOC",
+          "nro.nl": "NRO",
+          "nieuwsbrievenminocw.nl": "OCW",
+          "onderwijsvanmorgen.nl": "Onderwijs van Morgen",
+          "ou.nl": "Open Universiteit",
+          "oudersenonderwijs.nl": "Ouders & Onderwijs",
+          "platformsamenopleiden.nl": "Platform Samen Opleiden",
+          "poraad.nl": "PO-Raad",
+          "schoolenveiligheid.nl": "School & Veiligheid",
+          "slo.nl": "SLO",
+          "steunpuntpassendonderwijs-povo.nl": "Steunpunt Passend Onderwijs",
+          "verus.nl": "Verus",
+          "vfpf.nl": "VfPf",
+          "vo-raad.nl": "VO-raad",
+          "voion.nl": "Voion",
+          "voo.nl": "VOO",
+          "vorsite.nl": "VOR",
+          "vosabb.nl": "VOS/ABB",
+          "blink.nl":"Blink",
+          "mediafederatie.nl":"Mediafederatie",
+          "netwerkmediawijsheid.nl":"Netwerk Mediawijsheid",
+          "noordhoff.nl":"Noordhoff",
+          "start.noordhoff.nl":"Noordhoff",
+          "rendement.nl":"Rendement",
+          "edg.nl":"EDG",
+          "effectory.com":"Effectory",
+          "enneus.nl":"Enneüs",
+          "kohnstamminstituut.nl":"Kohnstamm Instituut",
+          "mar-research.nl":"Mar-Research",
+          "onderwijsspiegel.nl":"Onderwijsspiegel",
+          "researchned.nl":"Researchned",
+          "sardes.nl":"Sardes",
+          "vbent.org":"B&T",
+          // You can add more later if needed
+        };
+        return map[host] || "";
+      }
+
+      // preset helper functions
+      function getPresetLabels(presetKey) {
+        const hosts = PRESETS_BY_HOST[presetKey] || [];
+        return hosts
+          .map((h) => hostToSourceLabel(h) || h)
+          .filter(Boolean);
+      }
+      
+      function syncSourceCheckboxes() {
+        const optionsEl = document.getElementById("sourceOptions");
+        if (!optionsEl) return;
+      
+        optionsEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          cb.checked = activeTags.has(cb.value);
+        });
+      }
+      
+      function updatePresetButtonStates() {
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          const key = btn.dataset.preset;
+          const labels = getPresetLabels(key);
+          const allSelected =
+            labels.length > 0 && labels.every((l) => activeTags.has(l));
+      
+          btn.classList.toggle("active", allSelected);
+        });
+      }
+      
+      function setupPresetButtons() {
+        const bar = document.getElementById("presetBar");
+        if (!bar) return;
+      
+        bar.addEventListener("click", (e) => {
+          const btn = e.target.closest(".preset-btn");
+          if (!btn) return;
+      
+          const key = btn.dataset.preset;
+          const labels = getPresetLabels(key);
+          const allSelected =
+            labels.length > 0 && labels.every((l) => activeTags.has(l));
+      
+          if (allSelected) {
+            labels.forEach((l) => activeTags.delete(l));
+          } else {
+            labels.forEach((l) => activeTags.add(l));
+          }
+      
+          syncSourceCheckboxes();
+          updateSourceTriggerText([]);
+          renderArticles();
+          updatePresetButtonStates();
+        });
+      }
+
+      
+      // Provide a default image for each known source/host
+      function fallbackImageForHost(host) {
+        const map = {
+          "aob.nl":
+            "https://i.ytimg.com/vi/oRAxkBjuEkA/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AH-CYAC0AWKAgwIABABGCMgZSgYMA8=&rs=AOn4CLCBSJUW1ORaDc-EY3JpgpnUyrvnGw",
+          "avs.nl": "https://avs.nl/wp-content/themes/labelvier/dist/images/avs-beeldmerk-tagline-rgb.svg",
+          "cito.nl": "https://www.marketingaccent.nl/wp-content/uploads/2015/01/logo-cito.jpg",
+          "cnv.nl": "https://www.sommbo.nl/wp-content/uploads/CNV-1.png",
+          "didactiefonline.nl": "https://boekenkrant.com/wp-content/uploads/2019/06/Didactief.png",
+          "dnmonline.nl": "https://dnmonline.nl/wp-content/uploads/2024/11/Logo_DNMonline_B-1024x312.png",
+          "duo-onderwijs.nl": "https://duo-onderwijs.nl/wp-content/uploads/2025/08/DSC3397-scaled.jpg",
+          "expertisepuntburgerschap.nl":
+            "https://www.expertisepuntburgerschap.nl/wp-content/themes/stuurlui/assets/img/logo.svg",
+          "gespecialiseerdonderwijs.nl":
+            "https://gespecialiseerdonderwijs.nl/wp-content/themes/gespecialiseerdonderwijs/build/img/sectorraad-go.b9b064d1.svg",
+          "gezondeschool.nl": "https://www.gezondeschool.nl/assets/img/logo.svg",
+          "kennisnet.nl": "https://van-ons.nl/wp-content/uploads/2024/10/Website-development-Kennisnet-internetbureau-Van-Ons.png",
+          "lezen.nl": "https://www.noblestreet.eu/wp-content/uploads/2022/08/stichting-lezen.jpg",
+          "nationaleonderwijsgids.nl": "https://www.kieresoe.nl/wp-content/uploads/2018/12/nationale-onderwijsgids.png",
+          "nji.nl": "https://www.nji.nl/logo.svg",
+          "noloc.nl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6h1pz57hRhG7jzWPjSeaieXvOSMpque2YuQ&s",
+          "nieuwsbrievenminocw.nl":
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Logo_ministerie_OCW.svg/1200px-Logo_ministerie_OCW.svg.png",
+          "nro.nl":
+            "https://media.licdn.com/dms/image/v2/D4E22AQHg5yqWPpeI-A/feedshare-shrink_800/B4EZova_k6IoAk-/0/1761732197755?e=2147483647&v=beta&t=S6ODw3RPQxinfcZVEtenfUdkqML0Yy8aYNmPHxixV0k",
+          "onderwijsvanmorgen.nl": "https://malmberg.nl/hubfs/31a60e2e-2b14-4d6f-8fe5-a7c747a362bb_Onderwijs-van-Morgen_staand_RGB.jpg",
+          "ou.nl": "https://studiegids.nl/wp-content/themes/herald-child/images/open-universiteit.png",
+          "oudersenonderwijs.nl": "https://oudersenonderwijs.nl/wp-content/uploads/2020/05/logo-e1590324367608.png",
+          "platformsamenopleiden.nl":
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROSJ1XLlL5LnobLWsgT-pRz5wBXLDArlgb_Q&s",
+          "poraad.nl": "https://www.poraad.nl/logo.svg",
+          "schoolenveiligheid.nl":
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzkpAOfWlNha3LjxHEBOMW44HERCXi8yRWrw&s",
+          "slo.nl": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Logo_SLO.jpg",
+          "steunpuntpassendonderwijs-povo.nl":
+            "https://www.steunpuntpassendonderwijs-povo.nl/wp-content/uploads/2021/06/new-logo.svg",
+          "verus.nl": "https://verus.nl/dist/images/brand/verus-brand-horizontal.a048b8fa.svg",
+          "vfpf.nl": "https://www.solutionsfactory.nl/wp-content/uploads/2023/07/VervangingsfondsParticipatiefonds-inhuurdesk.png",
+          "vo-raad.nl": "https://cdn.sanity.io/images/mccftp3c/production/551a786ef3eeead61918fe982fd5e586140697fa-1500x855.jpg",
+          "voion.nl": "https://www.fvov.nl/wp-content/uploads/2022/03/voion-logo.jpg",
+          "voo.nl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ552umSwbhMhYJSc3_0UaYfAti5RMJozh7eQ&s",
+          "vorsite.nl": "https://www.aera.net/portals/38/dutch_1.png",
+          "vosabb.nl": "https://www.vosabb.nl/wp-content/uploads/2021/10/logo-vosabb.svg",
+	  "mediafederatie.nl":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvEceEmZ20fFW8NVGXBnghdh1KQE8Ih4CpeQ&s",
+	  "noordhoff.nl":"https://www.klantgemak.nl/site/noordhoff-business/$FILE/logo-noordhoff-960x640.jpg",
+          "edg.nl":"https://www.edg.nl/media/edg_logo_kleur.png",
+          "effectory.com":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0fh3EYgICTqbaEcmSGslPns9qt2vwtkBUmg&s",
+          "enneus.nl":"https://www.enneus.nl/wp-content/uploads/2020/04/Logo-beeldmerk@3x.png",
+          "kohnstamminstituut.nl":"https://www.onderwijskennis.nl/sites/onderwijskennis/files/styles/logo/public/media-logos/Logo%20kohnstamm%20instituut.png?itok=GFMtxDkl",
+          "mar-research.nl":"https://alleondernemers.nl/wp-content/uploads/2024/01/onderzoeksbureau-Mar-Research-Groningen-logo-900x320.png",
+          "onderwijsspiegel.nl":"https://onderwijsspiegel.nl/wp-content/uploads/Logo-De-Onderwijsspiegel-met-pay-off.png",
+          "researchned.nl":"https://openresearch.amsterdam/image/2023/3/22/logo_researchned.jpg%28mediaclass-landscape-.93f1e343de01d1381fc159cb72e3b9e0ecdbfeae%29.jpg",
+          "sardes.nl":"https://hoogendoornprojectbeplanting.nl//wp-content/uploads/2023/03/download.jpeg",
+          "vbent.org":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNElQzd_7O5867pH_EZZQ6Luy6bq_ZUi3P8A&s",
+        };
+
+        return map[host] || "https://upload.wikimedia.org/wikipedia/commons/8/89/Graduation_cap_icon.svg"; // universal fallback
+      }
+
+      // Map this JSON Feed structure to a normalized article object
+      function mapItemToArticle(item) {
+        const title = item.title || "Untitled";
+        const link = item.url || "#";
+        if (link !== "#" && isBlockedUrl(link)) return null;
+
+        const description = item.content_text || "";
+        const pubDate = item.date_published || "";
+
+        // Full author string from the feed, still kept on the object
+        let author = "";
+        if (Array.isArray(item.authors) && item.authors.length > 0 && item.authors[0].name) {
+          author = item.authors[0].name;
+        }
+        
+        // Determine main image (forced per source if configured)
+        const host = extractHostFromUrl(link);
+        
+        let image = "";
+        if (FORCE_IMAGE_FOR_HOST[host]) {
+          // Always use forced image for this source
+          image = FORCE_IMAGE_FOR_HOST[host];
+        } else if (item.image) {
+          image = item.image;
+        } else if (
+          Array.isArray(item.attachments) &&
+          item.attachments.length > 0 &&
+          item.attachments[0].url
+        ) {
+          image = item.attachments[0].url;
+        } else {
+          image = fallbackImageForHost(host);
+        }
+
+        // Derive a stable source label from the URL/domain
+        const sourceLabel = hostToSourceLabel(host) || host || author;
+
+        const categories = sourceLabel ? [sourceLabel] : [];
+
+        return {
+          title,
+          link,
+          description,
+          pubDate,
+          author, // keep it if you might need it later
+          source: sourceLabel, // formatted source name
+          categories,
+          image,
+          host,
+        };
+      }
+
+      function updateSourceTriggerText(allTags) {
+        const textEl = document.getElementById("sourceTriggerText");
+
+        if (activeTags.size === 0) {
+          textEl.textContent = "Alle bronnen";
+        } else if (activeTags.size === 1) {
+          textEl.textContent = [...activeTags][0];
+        } else {
+          textEl.textContent = `${activeTags.size} bronnen geselecteerd`;
+        }
+      }
+
+      function buildSourceDropdown(articles) {
+        const trigger = document.getElementById("sourceTrigger");
+        const panel = document.getElementById("sourcePanel");
+        const optionsEl = document.getElementById("sourceOptions");
+        const btnAll = document.getElementById("sourceSelectAll");
+        const btnNone = document.getElementById("sourceClear");
+
+        // Collect unique tags
+        const tagSet = new Set();
+        articles.forEach((a) => a.categories.forEach((t) => t && tagSet.add(t.trim())));
+        const allTags = Array.from(tagSet).sort();
+
+        // Build checkbox list
+        optionsEl.innerHTML = "";
+        allTags.forEach((tag) => {
+          const row = document.createElement("label");
+          row.className = "multi-option";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = tag;
+          cb.checked = activeTags.has(tag);
+
+          cb.addEventListener("change", () => {
+            if (cb.checked) activeTags.add(tag);
+            else activeTags.delete(tag);
+
+            updateSourceTriggerText(allTags);
+            renderArticles();
+            updatePresetButtonStates();
+          });
+
+          const txt = document.createElement("span");
+          txt.textContent = tag;
+
+          row.appendChild(cb);
+          row.appendChild(txt);
+          optionsEl.appendChild(row);
+        });
+
+        // Trigger open/close
+        function openPanel() {
+          panel.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+        }
+
+        function closePanel() {
+          panel.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+        }
+
+        function togglePanel() {
+          if (panel.hidden) openPanel();
+          else closePanel();
+        }
+
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePanel();
+        });
+
+        // Click outside closes
+        document.addEventListener("click", () => closePanel());
+
+        // Prevent clicks inside panel from closing it
+        panel.addEventListener("click", (e) => e.stopPropagation());
+
+        // Actions: All / None
+        btnAll.addEventListener("click", () => {
+          activeTags = new Set(allTags);
+
+          // Update checkboxes
+          optionsEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = true));
+
+          updateSourceTriggerText(allTags);
+          renderArticles();
+          updatePresetButtonStates();
+        });
+
+        btnNone.addEventListener("click", () => {
+          activeTags.clear();
+
+          optionsEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => (cb.checked = false));
+
+          updateSourceTriggerText(allTags);
+          renderArticles();
+          updatePresetButtonStates();
+        });
+
+        updateSourceTriggerText(allTags);
+      }
+
+      function setupSearch() {
+        const input = document.getElementById("searchInput");
+        input.addEventListener("input", (event) => {
+          searchQuery = event.target.value.toLowerCase();
+          renderArticles();
+        });
+      }
+
+      function renderArticles() {
+        const grid = document.getElementById("grid");
+        grid.innerHTML = "";
+
+        // 1. Apply tag + text filters
+        const filtered = allArticles.filter((article) => {
+          // Tag filter
+          if (activeTags.size > 0) {
+            const hasTag = article.categories.some((tag) => activeTags.has(tag));
+            if (!hasTag) return false;
+          }
+
+          // Text search
+          if (searchQuery) {
+            const text = (article.title + " " + article.description + " " + article.author).toLowerCase();
+            if (!text.includes(searchQuery)) return false;
+          }
+
+          return true;
+        });
+
+        // 2. Apply per-host limit
+        const hostCounts = {};
+        const limited = [];
+
+        filtered.forEach((article) => {
+          const host = article.host || "unknown";
+          if (!hostCounts[host]) hostCounts[host] = 0;
+
+          if (hostCounts[host] < MAX_PER_HOST) {
+            hostCounts[host]++;
+            limited.push(article);
+          }
+        });
+
+        // 3. Render only the limited list
+        limited.forEach((article) => {
+          const card = createCard(article);
+          grid.appendChild(card);
+        });
+
+        // 4. Status text
+        const statusEl = document.getElementById("status");
+        if (limited.length === 0 && allArticles.length > 0) {
+          statusEl.textContent = "Geen artikelen matchen deze filters.";
+        } else if (allArticles.length > 0) {
+          statusEl.textContent = "Weergegeven: " + limited.length + " van " + allArticles.length + " artikelen.";
+          statusEl.classList.remove("error");
+        }
+      }
+
+      function createCard(article) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        card.tabIndex = 0;
+        card.setAttribute("role", "link");
+
+        card.addEventListener("click", () => {
+          window.open(article.link, "_blank", "noopener,noreferrer");
+        });
+
+        if (article.image) {
+          const imgDiv = document.createElement("div");
+          imgDiv.className = "card-image";
+          imgDiv.style.backgroundImage = `url("${article.image}")`;
+          card.appendChild(imgDiv);
+        }
+
+        const content = document.createElement("div");
+        content.className = "card-content";
+
+        const titleEl = document.createElement("h2");
+        titleEl.className = "card-title";
+        titleEl.textContent = article.title;
+        content.appendChild(titleEl);
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+
+        if (article.pubDate) {
+          const dateObj = new Date(article.pubDate);
+          const dateSpan = document.createElement("span");
+          dateSpan.textContent = dateObj.toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          });
+          meta.appendChild(dateSpan);
+        }
+
+        if (article.source) {
+          const sourceSpan = document.createElement("span");
+          sourceSpan.textContent = "· " + article.source;
+          meta.appendChild(sourceSpan);
+        }
+
+        content.appendChild(meta);
+
+        if (article.description) {
+          const desc = document.createElement("p");
+          desc.className = "card-description";
+          desc.textContent =
+            article.description.length > 220 ? article.description.slice(0, 220) + "…" : article.description;
+          content.appendChild(desc);
+        }
+
+        // Bottom row: tags (left) + "Lees meer" (right)
+        const bottomRow = document.createElement("div");
+        bottomRow.className = "card-bottom";
+
+        const tagsContainer = document.createElement("div");
+        tagsContainer.className = "card-tags";
+
+        article.categories.forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = "card-tag";
+          span.textContent = tag;
+          tagsContainer.appendChild(span);
+        });
+
+        bottomRow.appendChild(tagsContainer);
+
+        const readMore = document.createElement("a");
+        readMore.className = "card-readmore";
+        readMore.href = article.link;
+        readMore.target = "_blank";
+        readMore.rel = "noopener noreferrer";
+        readMore.textContent = "Lees meer →";
+        readMore.addEventListener("click", (e) => e.stopPropagation());
+
+        bottomRow.appendChild(readMore);
+
+        content.appendChild(bottomRow);
+        card.appendChild(content);
+
+        return card;
+      }
+    </script>
+  </body>
+</html>
+
+
+
